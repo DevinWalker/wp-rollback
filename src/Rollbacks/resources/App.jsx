@@ -9,6 +9,8 @@ import domReady from '@wordpress/dom-ready';
 import { addFilter } from '@wordpress/hooks';
 import Routes from './Routes';
 import registerTemplates from './modals/registerTemplates';
+import TourProvider from '@wp-rollback/shared-core/onboarding/TourProvider';
+import { getTours } from './onboarding/tours';
 
 import '@wp-rollback/shared-core/styles/main.scss';
 import './styles/main.scss';
@@ -27,7 +29,9 @@ domReady( function () {
 
     createRoot( container ).render(
         <HashRouter>
-            <Routes />
+            <TourProvider tours={ getTours() }>
+                <Routes />
+            </TourProvider>
         </HashRouter>
     );
 } );

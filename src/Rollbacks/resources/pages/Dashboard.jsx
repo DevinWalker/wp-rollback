@@ -4,6 +4,8 @@ import { __ } from '@wordpress/i18n';
 import { plugins, brush, check, shield } from '@wordpress/icons';
 import Layout from '../layout/Layout';
 import IllustrationPremiumRollback from '../components/IllustrationPremiumRollback';
+import NewsletterSignup, { getNewsletterData } from '@wp-rollback/shared-core/components/NewsletterSignup';
+import OnboardingCard from '@wp-rollback/shared-core/onboarding/OnboardingCard';
 
 /**
  * Dashboard component that serves as the main landing page for WP Rollback.
@@ -13,6 +15,7 @@ import IllustrationPremiumRollback from '../components/IllustrationPremiumRollba
  */
 export const Dashboard = () => {
     const navigate = useNavigate();
+    const { show: showSignup } = getNewsletterData();
 
     const comparisonRows = [
         {
@@ -60,7 +63,9 @@ export const Dashboard = () => {
             </div>
 
             <div className="wpr-dashboard">
-                <div className="wpr-dashboard__options">
+                <OnboardingCard />
+
+                <div className="wpr-dashboard__options" data-wpr-tour="dashboard-start">
                     <div className="wpr-card wpr-dashboard__option">
                         <div className="wpr-dashboard__option-heading">
                             <div className="wpr-icon-tile">
@@ -105,7 +110,7 @@ export const Dashboard = () => {
                     </div>
                 </div>
 
-                <div className="wpr-card wpr-dashboard__pro">
+                <div className="wpr-card wpr-dashboard__pro" data-wpr-tour="pro-comparison">
                     <div className="wpr-pro-card__header">
                         <span>{ __( 'WP Rollback Pro', 'wp-rollback' ) }</span>
                         <span className="wpr-pro-card__badge">{ __( 'Upgrade', 'wp-rollback' ) }</span>
@@ -192,6 +197,8 @@ export const Dashboard = () => {
                         </table>
                     </div>
                 </div>
+
+                { showSignup && <NewsletterSignup placement="dashboard" variant="card" /> }
             </div>
         </Layout>
     );

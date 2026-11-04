@@ -13,6 +13,10 @@ namespace WpRollback\Free\PluginSetup;
 use WpRollback\Free\Core\Constants;
 use WpRollback\SharedCore\Core\Assets\AssetsManager;
 use WpRollback\SharedCore\Core\SharedCore;
+use WpRollback\SharedCore\Core\Utilities\PluginUtility;
+use WpRollback\SharedCore\Newsletter\NewsletterSignup;
+use WpRollback\SharedCore\Onboarding\Onboarding;
+use WpRollback\SharedCore\Rollbacks\Admin\RollbackPage;
 use WpRollback\SharedCore\Rollbacks\Registry\RollbackStepRegisterer;
 /**
  * Handles script and style registration for the free plugin.
@@ -39,11 +43,14 @@ class PluginScripts
     public function enqueueAssets(): void
     {
         $assetsManager = SharedCore::container()->make(AssetsManager::class);
+
+        // The data below is only used on WP Rollback's screen, so don't build it anywhere else.
+        if (!$assetsManager->isAllowedOnCurrentScreen('tools')) {
+            return;
+        }
         
-        // Determine the correct admin URL based on context
-        $adminUrl = is_network_admin()
-            ? network_admin_url('settings.php?page=wp-rollback')
-            : admin_url('tools.php?page=wp-rollback');
+        // This script only loads on the rollback page itself, so there's always a URL.
+        $adminUrl = (string) RollbackPage::url('', 'wp-rollback');
         
         $assetsManager->enqueueScript('tools', [
             'rollback_nonce' => wp_create_nonce('wpr_rollback_nonce'),
@@ -55,6 +62,8 @@ class PluginScripts
             'rollbackSteps' => $this->getRollbackSteps(),
             'dateFormat' => get_option('date_format', 'F j, Y'),
             'timeFormat' => get_option('time_format', 'g:i a'),
+            'newsletter' => SharedCore::container()->make(NewsletterSignup::class)->getScriptData(),
+            'onboarding' => SharedCore::container()->make(Onboarding::class)->getScriptData(),
         ]);
     }
 
@@ -74,6 +83,13 @@ class PluginScripts
 
         // Graceful degradation: command palette requires WP 6.3+
         if (!wp_script_is('wp-commands', 'registered')) {
+            return;
+        }
+
+        // Every command opens the rollback page, so skip the palette where there isn't one.
+        $adminUrl = RollbackPage::url('', 'wp-rollback');
+
+        if (null === $adminUrl) {
             return;
         }
 
@@ -99,14 +115,9 @@ class PluginScripts
 
         $plugins = [];
         foreach (get_plugins() as $pluginFile => $pluginData) {
-            $pluginFile = (string) $pluginFile;
-            $slug = dirname($pluginFile);
-            if ('.' === $slug) {
-                $slug = basename($pluginFile, '.php');
-            }
             $plugins[] = [
                 'name' => $pluginData['Name'],
-                'slug' => $slug,
+                'slug' => PluginUtility::getPluginSlug((string) $pluginFile),
             ];
         }
 
@@ -117,10 +128,6 @@ class PluginScripts
                 'slug' => $themeSlug,
             ];
         }
-
-        $adminUrl = is_network_admin()
-            ? network_admin_url('settings.php?page=wp-rollback')
-            : admin_url('tools.php?page=wp-rollback');
 
         wp_localize_script(
             $handle,

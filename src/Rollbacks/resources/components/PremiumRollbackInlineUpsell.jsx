@@ -1,12 +1,14 @@
 /**
  * External dependencies.
  */
+import { useEffect } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 import { Button, Dashicon, ExternalLink, Icon } from '@wordpress/components';
 import { backup, brush, cloud, code, comment, envelope, list, lock, plugins, shield } from '@wordpress/icons';
 import { useRollbackContext } from '@wp-rollback/shared-core/context/RollbackContext';
 import VersionsList from '@wp-rollback/shared-core/components/Rollbacks/VersionsList';
+import { useTour } from '@wp-rollback/shared-core/onboarding/TourProvider';
 import { getVersionSource } from '@wp-rollback/shared-core/utils';
 import IllustrationPremiumRollback from './IllustrationPremiumRollback';
 
@@ -31,6 +33,12 @@ const VAULT_PLACEHOLDER_ROWS = [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 ];
 const PremiumRollbackInlineUpsell = () => {
     const { type, rollbackInfo, rollbackVersion, setRollbackVersion, currentVersion, handleCancel } =
         useRollbackContext();
+    const { end: endTour } = useTour();
+
+    // The versions here are locked and there's no Rollback button, so the rollback tour's steps don't apply.
+    useEffect( () => {
+        endTour();
+    }, [ endTour ] );
 
     const assetName = decodeEntities( rollbackInfo?.name || rollbackInfo?.slug || '' );
     const versions = rollbackInfo?.versions || {};

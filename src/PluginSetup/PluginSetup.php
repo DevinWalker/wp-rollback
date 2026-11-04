@@ -15,6 +15,7 @@ use WpRollback\Free\Core\Request;
 use WpRollback\SharedCore\Core\Hooks;
 use WpRollback\SharedCore\PluginSetup\PluginSetup as BasePluginSetup;
 use WpRollback\SharedCore\PluginSetup\PluginManager;
+use WpRollback\SharedCore\Onboarding\Onboarding;
 use WpRollback\SharedCore\Core\Exceptions\BindingResolutionException;
 use WpRollback\SharedCore\Core\SharedCore;
 
@@ -53,6 +54,7 @@ class PluginSetup extends BasePluginSetup
         \WpRollback\Free\Rollbacks\ServiceProvider::class,
         \WpRollback\SharedCore\Rollbacks\ServiceProvider::class,
         \WpRollback\SharedCore\RestAPI\ServiceProvider::class,
+        \WpRollback\SharedCore\Onboarding\ServiceProvider::class,
     ];
 
     /**
@@ -84,7 +86,9 @@ class PluginSetup extends BasePluginSetup
      */
     public static function activatePlugin(): void
     {
-        PluginManager::activate(SharedCore::container()->make(Constants::class));
+        $constants = SharedCore::container()->make(Constants::class);
+        PluginManager::activate($constants);
+        Onboarding::recordActivation($constants);
     }
 
     /**

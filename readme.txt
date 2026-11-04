@@ -5,7 +5,7 @@ Requires at least: 6.5
 Donate Link: https://wprollback.com/
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.2.0
+Stable tag: 3.3.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -40,6 +40,19 @@ WP Rollback was created to be as intuitive to the natural WordPress experience a
 **BUT!!**
 
 We do have documentation on our website. See [WP Rollback Documentation](https://docs.wprollback.com/?utm_source=free-plugin&utm_medium=readme&utm_campaign=documentation).
+
+== External services ==
+
+Besides WordPress.org, where it finds plugin and theme versions, WP Rollback connects to one service, and only when you ask it to.
+
+**WP Rollback newsletter (wprollback.com)**
+
+After a rollback, at the end of the 1-minute tour, and on the WP Rollback dashboard, you can subscribe to the WP Rollback newsletter: tips for safer WordPress updates, WP Rollback news, and the occasional deal. Nothing is sent unless you click Subscribe. When you do, your site sends the email address you entered and where the form was (for example, "free-plugin-rollback-complete") to https://wprollback.com/wp-json/wp-rollback/v1/subscribe, which also sees your server's IP address. You'll get an email asking you to confirm, and every email has a link to unsubscribe.
+
+Click "No thanks" to hide the form. To hide it for every user, return false from the `wpr_newsletter_signup_enabled` filter.
+
+* Terms of service: https://wprollback.com/terms-of-service/
+* Privacy policy: https://wprollback.com/privacy-policy/
 
 == Installation ==
 
@@ -111,6 +124,14 @@ Yes! All strings are internationalized and ready to be translated. You can eithe
 5. The theme Rollback version selection page works exactly like the plugins page.
 
 == Changelog ==
+
+= 3.3.0 =
+* New: After you install WP Rollback, a short welcome asks what you want to do and guides you through your first rollback or a 1-minute tour.
+* New: Subscribe to the WP Rollback newsletter after a rollback or from the dashboard. Nothing is sent unless you click Subscribe.
+* Fix: Going straight from one rollback screen to another now loads the new plugin or theme and no longer leaves the previous rollback's completion message open.
+* Fix: Rollback cleanup now only deletes the temporary package files WP Rollback created and leaves any other file alone.
+* Fix: A premium plugin whose updater borrows a WordPress.org plugin's name is no longer mistaken for that plugin, so a rollback can't install the wrong one.
+* Fix: When WP Rollback is network activated, subsites no longer get rollback commands in the command palette that open a page they don't have.
 
 = 3.2.0 =
 * Enhancement: Pages load a little faster because WP Rollback no longer checks its backup folder on every request.

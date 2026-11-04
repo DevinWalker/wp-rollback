@@ -21,7 +21,7 @@ export const ThemeList = () => {
                 <p>{ __( 'Select a theme below to roll back to a previous version.', 'wp-rollback' ) }</p>
             </div>
 
-            <div className="wpr-theme-list">
+            <div className="wpr-theme-list" data-wpr-tour="theme-list">
                 <ThemesDataView onNavigateToRollback={ handleNavigateToRollback } />
             </div>
         </Layout>

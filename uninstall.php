@@ -51,6 +51,7 @@ if (!$wprKeepSharedData) {
 $options = [
     'wp-rollback_previous_version',
     'wp-rollback_current_version',
+    'wp-rollback_onboarding',
     // Written by 3.1.x and older on activation and deactivation
     'wp-rollback_just_activated',
     'wp-rollback_plugin_permalinks_flushed',
@@ -59,6 +60,12 @@ $options = [
 if (!$wprKeepSharedData) {
     $options[] = 'wp_rollback_dir_hash';
     $options[] = 'wp_rollback_migrations_log';
+
+    // Newsletter sign-up choice (subscribed or dismissed), shared by Free and Pro.
+    delete_metadata('user', 0, 'wpr_newsletter', '', true);
+
+    // Onboarding chooser answers, shared by Free and Pro.
+    delete_metadata('user', 0, 'wpr_onboarding', '', true);
 }
 
 foreach ($options as $option) {

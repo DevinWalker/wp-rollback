@@ -31,13 +31,9 @@ class ThemeRollbackButton
             return;
         }
 
-        // Don't enqueue on network admin - themes use table view with action links there
-        if (is_network_admin()) {
-            return;
-        }
-
-        // Don't enqueue on individual sites if plugin is network activated
-        if ($this->isNetworkActivated()) {
+        // Not in network admin (the Themes table has its own action links), nor on
+        // subsites when network activated.
+        if (!$this->showsThemeRollbackUi()) {
             return;
         }
 

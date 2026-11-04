@@ -35,7 +35,8 @@
         "uninstall.php",
         "readme.txt",
         "README.md",
-        "src"
+        "src",
+        "!src/**/*.test.js"
     ],
     "devDependencies": {
         "@wordpress/browserslist-config": "^6.34.0"

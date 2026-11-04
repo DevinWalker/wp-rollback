@@ -3,6 +3,7 @@ import { ExternalLink, Button, Icon } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { starFilled } from '@wordpress/icons';
 import LogoFree from '../components/LogoFree';
+import TakeTourButton from '@wp-rollback/shared-core/onboarding/TakeTourButton';
 
 const Header = () => {
     return (
@@ -14,6 +15,7 @@ const Header = () => {
             </div>
             <div className="wpr-header-content"></div>
             <div className="wpr-header-actions">
+                <TakeTourButton />
                 <ExternalLink href="https://docs.wprollback.com/?utm_source=free-plugin&utm_medium=header&utm_campaign=documentation">
                     { __( 'Documentation', 'wp-rollback' ) }
                 </ExternalLink>

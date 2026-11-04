@@ -8,11 +8,13 @@
  */
 
 import { ExternalLink, Icon, Button } from '@wordpress/components';
+import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 import { useRollbackContext } from '@wp-rollback/shared-core/context/RollbackContext';
 import { starFilled, backup, list, plugins } from '@wordpress/icons';
 import RollbackButtons from '@wp-rollback/shared-core/components/modals/RollbackButtons';
+import NewsletterSignup, { getNewsletterData } from '@wp-rollback/shared-core/components/NewsletterSignup';
 import Lottie from 'lottie-react';
 import rollbackCompleteAnimation from '@wp-rollback/shared-core/animations/rollback-complete.json';
 
@@ -24,6 +26,10 @@ const proFeatureChips = [
 
 const FreeCompleteTemplate = ( { buttons } ) => {
     const { rollbackInfo, rollbackVersion } = useRollbackContext();
+
+    // Until the user subscribes or says no thanks, the sign-up takes the upsell card's place.
+    // Decided once so the modal doesn't swap cards after they answer.
+    const [ showSignup ] = useState( () => getNewsletterData().show );
 
     if ( ! rollbackInfo || ! rollbackVersion ) {
         return null;
@@ -53,46 +59,54 @@ const FreeCompleteTemplate = ( { buttons } ) => {
             </div>
 
             <div className="wpr-modal-content">
+                { showSignup && <NewsletterSignup placement="rollback-complete" variant="compact" /> }
+
                 { /* Pro upsell card */ }
-                <div className="wpr-pro-upgrade-card">
-                    <div className="wpr-pro-upgrade-card__eyebrow">
-                        <Icon icon={ starFilled } size={ 13 } style={ { fill: '#fbbf24' } } />
-                        { __( 'WP Rollback Pro', 'wp-rollback' ) }
+                { ! showSignup && (
+                    <div className="wpr-pro-upgrade-card">
+                        <div className="wpr-pro-upgrade-card__eyebrow">
+                            <Icon icon={ starFilled } size={ 13 } style={ { fill: '#fbbf24' } } />
+                            { __( 'WP Rollback Pro', 'wp-rollback' ) }
+                        </div>
+
+                        <h3 className="wpr-pro-upgrade-card__headline">
+                            { __( 'Roll back any plugin — not just WordPress.org.', 'wp-rollback' ) }
+                        </h3>
+
+                        <p className="wpr-pro-upgrade-card__description">
+                            { __(
+                                "Pro archives your version before every update and supports premium plugins like Elementor, Gravity Forms, and WooCommerce. Next time something breaks, you're one click from safety.",
+                                'wp-rollback'
+                            ) }
+                        </p>
+
+                        <div className="wpr-pro-upgrade-card__chips">
+                            { proFeatureChips.map( ( chip, index ) => (
+                                <span key={ index } className="wpr-pro-upgrade-chip">
+                                    <Icon
+                                        icon={ chip.icon }
+                                        size={ 14 }
+                                        style={ { fill: 'rgba(255, 255, 255, 0.85)' } }
+                                    />
+                                    { chip.label }
+                                </span>
+                            ) ) }
+                        </div>
+
+                        <div className="wpr-pro-upgrade-card__actions">
+                            <Button
+                                variant="primary"
+                                className="wpr-pro-upgrade-card__cta"
+                                onClick={ () => window.open( 'https://wprollback.com/pricing/', '_blank' ) }
+                            >
+                                { __( 'Upgrade Now', 'wp-rollback' ) }
+                            </Button>
+                            <ExternalLink href="https://wprollback.com/features/">
+                                { __( 'See all Pro features', 'wp-rollback' ) }
+                            </ExternalLink>
+                        </div>
                     </div>
-
-                    <h3 className="wpr-pro-upgrade-card__headline">
-                        { __( 'Roll back any plugin — not just WordPress.org.', 'wp-rollback' ) }
-                    </h3>
-
-                    <p className="wpr-pro-upgrade-card__description">
-                        { __(
-                            "Pro archives your version before every update and supports premium plugins like Elementor, Gravity Forms, and WooCommerce. Next time something breaks, you're one click from safety.",
-                            'wp-rollback'
-                        ) }
-                    </p>
-
-                    <div className="wpr-pro-upgrade-card__chips">
-                        { proFeatureChips.map( ( chip, index ) => (
-                            <span key={ index } className="wpr-pro-upgrade-chip">
-                                <Icon icon={ chip.icon } size={ 14 } style={ { fill: 'rgba(255, 255, 255, 0.85)' } } />
-                                { chip.label }
-                            </span>
-                        ) ) }
-                    </div>
-
-                    <div className="wpr-pro-upgrade-card__actions">
-                        <Button
-                            variant="primary"
-                            className="wpr-pro-upgrade-card__cta"
-                            onClick={ () => window.open( 'https://wprollback.com/pricing/', '_blank' ) }
-                        >
-                            { __( 'Upgrade Now', 'wp-rollback' ) }
-                        </Button>
-                        <ExternalLink href="https://wprollback.com/features/">
-                            { __( 'See all Pro features', 'wp-rollback' ) }
-                        </ExternalLink>
-                    </div>
-                </div>
+                ) }
 
                 <RollbackButtons buttons={ buttons } />
             </div>

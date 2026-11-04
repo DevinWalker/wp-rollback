@@ -22,7 +22,7 @@ export const PluginList = () => {
                 <p>{ __( 'Select a plugin below to roll back to a previous version.', 'wp-rollback' ) }</p>
             </div>
 
-            <div className="wpr-plugin-list">
+            <div className="wpr-plugin-list" data-wpr-tour="plugin-list">
                 <PluginsDataView onNavigateToRollback={ handleNavigateToRollback } />
             </div>
         </Layout>
