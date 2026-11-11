@@ -13,6 +13,8 @@ import { toPlainText } from '@wp-rollback/shared-core/utils';
 import Layout from '../layout/Layout';
 import RollbackContent from './RollbackContent';
 import PremiumRollbackInlineUpsell from '../components/PremiumRollbackInlineUpsell';
+import { getPageSubtitle } from '../components/vaultCoverageCopy';
+import { getVaultCoverage } from '../utils/vaultCoverage';
 
 /**
  * Inner component that consumes the context
@@ -56,16 +58,7 @@ const RollbacksContent = () => {
                             assetName
                         ) }
                     </h1>
-                    <p>
-                        { sprintf(
-                            // translators: %s: plugin or theme name.
-                            __(
-                                "%s isn't on WordPress.org, so earlier versions come from Plugin Vault and your local backups. Rolling back to them needs WP Rollback Pro.",
-                                'wp-rollback'
-                            ),
-                            assetName
-                        ) }
-                    </p>
+                    <p>{ getPageSubtitle( getVaultCoverage( rollbackInfo?.vaultCoverage, 0 ), assetName ) }</p>
                 </div>
 
                 <PremiumRollbackInlineUpsell />

@@ -5,7 +5,7 @@ Requires at least: 6.5
 Donate Link: https://wprollback.com/
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.3.0
+Stable tag: 3.4.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -43,13 +43,22 @@ We do have documentation on our website. See [WP Rollback Documentation](https:/
 
 == External services ==
 
-Besides WordPress.org, where it finds plugin and theme versions, WP Rollback connects to one service, and only when you ask it to.
+Besides WordPress.org, where it finds plugin and theme versions, WP Rollback connects to two services, and only when you ask it to.
 
 **WP Rollback newsletter (wprollback.com)**
 
 After a rollback, at the end of the 1-minute tour, and on the WP Rollback dashboard, you can subscribe to the WP Rollback newsletter: tips for safer WordPress updates, WP Rollback news, and the occasional deal. Nothing is sent unless you click Subscribe. When you do, your site sends the email address you entered and where the form was (for example, "free-plugin-rollback-complete") to https://wprollback.com/wp-json/wp-rollback/v1/subscribe, which also sees your server's IP address. You'll get an email asking you to confirm, and every email has a link to unsubscribe.
 
 Click "No thanks" to hide the form. To hide it for every user, return false from the `wpr_newsletter_signup_enabled` filter.
+
+* Terms of service: https://wprollback.com/terms-of-service/
+* Privacy policy: https://wprollback.com/privacy-policy/
+
+**WP Rollback's Plugin Vault (hosted on Supabase)**
+
+When you open the rollback screen for a premium plugin or theme (one that isn't on WordPress.org), WP Rollback asks Plugin Vault whether it has any versions of it, so the screen can tell you what WP Rollback Pro could restore. Your site sends only the plugin or theme's folder name and whether it's a plugin or a theme to https://vkdqaijmfyemronywzkv.supabase.co/functions/v1/vault-coverage, which also sees your server's IP address. The request identifies WP Rollback and its version, not your site. The answer is a yes or no, cached for up to 12 hours. Nothing is sent for WordPress.org plugins and themes, on the Plugins screen, or in the background. If WordPress.org can't be reached to confirm it doesn't have the item, nothing is sent either.
+
+To turn the check off, return 'unknown' from the `wp_rollback_pre_vault_coverage` filter.
 
 * Terms of service: https://wprollback.com/terms-of-service/
 * Privacy policy: https://wprollback.com/privacy-policy/
@@ -124,6 +133,13 @@ Yes! All strings are internationalized and ready to be translated. You can eithe
 5. The theme Rollback version selection page works exactly like the plugins page.
 
 == Changelog ==
+
+= 3.4.0 =
+* New: The Plugins and Themes screens now say when WP Rollback saved a backup of a premium plugin or theme before updating it.
+* New: A premium plugin or theme's rollback screen now says when its backup is saved on your site, with a "Restore it with Pro" button.
+* New: Hide the backup labels on the Plugins and Themes screens with the `wp_rollback_show_backup_labels` filter.
+* Enhancement: The Pro screen for a premium plugin or theme now says plainly whether Plugin Vault has versions of it.
+* Fix: Rollbacks no longer stop at "Package not found" when the site's Redis or Memcached object cache loses data between requests.
 
 = 3.3.0 =
 * New: After you install WP Rollback, a short welcome asks what you want to do and guides you through your first rollback or a 1-minute tour.

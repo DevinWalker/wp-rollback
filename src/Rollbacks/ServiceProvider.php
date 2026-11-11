@@ -26,6 +26,8 @@ use WpRollback\SharedCore\Rollbacks\Registry\RollbackStepRegisterer;
 use WpRollback\Free\PluginSetup\PluginScripts;
 use WpRollback\SharedCore\Rollbacks\Admin\AdminPageHeaderLinks;
 use WpRollback\SharedCore\Rollbacks\Admin\AdminFooter;
+use WpRollback\Free\Rollbacks\VaultCoverage\AddVaultCoverageToRollbackInfo;
+use WpRollback\Free\Rollbacks\VaultCoverage\VaultCoverage;
 
 /**
  * Class ServiceProvider.
@@ -51,6 +53,9 @@ class ServiceProvider implements ServiceProviderContract
         SharedCore::container()->singleton(AdminPageHeaderLinks::class, function ($container) {
             return new AdminPageHeaderLinks($container->make(Constants::class)->getSlug());
         });
+
+        // Plugin Vault coverage for the premium upsell screen.
+        SharedCore::container()->singleton(VaultCoverage::class);
 
         // Register AdminFooter with the free plugin constants for version info
         SharedCore::container()->singleton(AdminFooter::class, function ($container) {
@@ -98,6 +103,17 @@ class ServiceProvider implements ServiceProviderContract
 
         // Replace the wp-admin footer on WP Rollback pages
         SharedCore::container()->make(AdminFooter::class)->initialize();
+
+        // Tell the premium upsell screen whether Plugin Vault covers the asset. One
+        // instance serves every hook: the first two note a failed WordPress.org lookup
+        // (pre_http_request catches one another plugin answered itself), the last reads it.
+        $vaultCoverageFilter = new AddVaultCoverageToRollbackInfo();
+        Hooks::registerFactory(AddVaultCoverageToRollbackInfo::class, static function () use ($vaultCoverageFilter) {
+            return $vaultCoverageFilter;
+        });
+        Hooks::addAction('http_api_debug', AddVaultCoverageToRollbackInfo::class, 'recordWpOrgLookup', 10, 5);
+        Hooks::addFilter('pre_http_request', AddVaultCoverageToRollbackInfo::class, 'recordShortCircuitedWpOrgLookup', PHP_INT_MAX, 3);
+        Hooks::addFilter('rest_request_after_callbacks', AddVaultCoverageToRollbackInfo::class, '__invoke', 10, 3);
         
         // Note: Backup directory setup is now handled by the shared RollbackServiceProvider
     }

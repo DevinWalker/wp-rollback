@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace WpRollback\Free\Rollbacks\RollbackSteps;
 
+use WpRollback\SharedCore\Core\SharedCore;
 use WpRollback\SharedCore\Rollbacks\DTO\RollbackApiRequestDTO;
+use WpRollback\SharedCore\Rollbacks\Services\RollbackStateStore;
 use WpRollback\SharedCore\Rollbacks\Contract\RollbackStep;
 use WpRollback\SharedCore\Rollbacks\Contract\RollbackStepResult;
 
@@ -42,8 +44,9 @@ class UpsellValidatePackage implements RollbackStep
         $assetType = $rollbackApiRequestDTO->getType();
         $assetSlug = $rollbackApiRequestDTO->getSlug();
         
-        // Get the downloaded package from transient to verify it exists
-        $package = get_transient("wpr_{$assetType}_{$assetSlug}_package");
+        // Get the downloaded package the download step recorded, to verify it exists
+        $package = SharedCore::container()->make(RollbackStateStore::class)
+            ->get(RollbackStateStore::packageKey($assetType, $assetSlug));
         
         // Basic existence check (free version does minimal validation)
         if (empty($package) || !is_string($package) || !file_exists($package)) {

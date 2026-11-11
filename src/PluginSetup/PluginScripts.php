@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WpRollback\Free\PluginSetup;
 
+use WpRollback\Free\BackupLabels\SavedBackupNoticeData;
 use WpRollback\Free\Core\Constants;
 use WpRollback\SharedCore\Core\Assets\AssetsManager;
 use WpRollback\SharedCore\Core\SharedCore;
@@ -64,6 +65,7 @@ class PluginScripts
             'timeFormat' => get_option('time_format', 'g:i a'),
             'newsletter' => SharedCore::container()->make(NewsletterSignup::class)->getScriptData(),
             'onboarding' => SharedCore::container()->make(Onboarding::class)->getScriptData(),
+            'savedBackups' => SharedCore::container()->make(SavedBackupNoticeData::class)->getScriptData(),
         ]);
     }
 

@@ -55,6 +55,7 @@ class PluginSetup extends BasePluginSetup
         \WpRollback\SharedCore\Rollbacks\ServiceProvider::class,
         \WpRollback\SharedCore\RestAPI\ServiceProvider::class,
         \WpRollback\SharedCore\Onboarding\ServiceProvider::class,
+        \WpRollback\Free\BackupLabels\ServiceProvider::class,
     ];
 
     /**

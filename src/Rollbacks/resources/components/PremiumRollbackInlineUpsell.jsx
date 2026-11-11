@@ -11,6 +11,10 @@ import VersionsList from '@wp-rollback/shared-core/components/Rollbacks/Versions
 import { useTour } from '@wp-rollback/shared-core/onboarding/TourProvider';
 import { getVersionSource } from '@wp-rollback/shared-core/utils';
 import IllustrationPremiumRollback from './IllustrationPremiumRollback';
+import SavedBackupNotice from './SavedBackupNotice';
+import VaultNotCoveredNotice from './VaultNotCoveredNotice';
+import { getProCardHeading, getProCardPitch, getVaultBoxCopy } from './vaultCoverageCopy';
+import { getVaultCoverage } from '../utils/vaultCoverage';
 
 const UPGRADE_URL =
     'https://wprollback.com/pricing/?utm_source=free-plugin&utm_medium=rollback-upsell&utm_campaign=premium-rollback';
@@ -46,6 +50,7 @@ const PremiumRollbackInlineUpsell = () => {
     const localBackups = versionKeys.filter(
         version => version !== currentVersion && getVersionSource( versions[ version ] ) === 'local'
     ).length;
+    const vault = getVaultCoverage( rollbackInfo?.vaultCoverage, localBackups );
 
     let installedSummary = '';
 
@@ -108,6 +113,7 @@ const PremiumRollbackInlineUpsell = () => {
 
     return (
         <div className="wpr-premium-upsell">
+            <SavedBackupNotice />
             <div className="wpr-premium-upsell__columns">
                 <section
                     className="wpr-card wpr-premium-upsell__versions"
@@ -137,40 +143,37 @@ const PremiumRollbackInlineUpsell = () => {
                         />
                     ) }
 
-                    <div className="wpr-premium-upsell__vault-rows" aria-hidden="true">
-                        { VAULT_PLACEHOLDER_ROWS.map( row => (
-                            <div key={ row } className="wpr-premium-upsell__vault-row">
-                                <span className="wpr-premium-upsell__vault-radio" />
-                                <span className="wpr-premium-upsell__vault-bar" />
-                                <span className="wpr-version-source wpr-version-source--vault">
-                                    <Dashicon icon="cloud" />
-                                    { __( 'Vault', 'wp-rollback' ) }
-                                </span>
-                            </div>
-                        ) ) }
-                    </div>
+                    { vault.isCovered && (
+                        <div className="wpr-premium-upsell__vault-rows" aria-hidden="true">
+                            { VAULT_PLACEHOLDER_ROWS.map( row => (
+                                <div key={ row } className="wpr-premium-upsell__vault-row">
+                                    <span className="wpr-premium-upsell__vault-radio" />
+                                    <span className="wpr-premium-upsell__vault-bar" />
+                                    <span className="wpr-version-source wpr-version-source--vault">
+                                        <Dashicon icon="cloud" />
+                                        { __( 'Vault', 'wp-rollback' ) }
+                                    </span>
+                                </div>
+                            ) ) }
+                        </div>
+                    ) }
 
-                    <div className="wpr-premium-upsell__vault-info">
-                        <div className="wpr-premium-upsell__vault-info-icon">
-                            <Icon icon={ cloud } />
+                    { vault.isNotCovered ? (
+                        <VaultNotCoveredNotice assetName={ assetName } localBackups={ localBackups } />
+                    ) : (
+                        <div className="wpr-premium-upsell__vault-info">
+                            <div className="wpr-premium-upsell__vault-info-icon">
+                                <Icon icon={ cloud } />
+                            </div>
+                            <div>
+                                <h3>{ __( 'What is Plugin Vault?', 'wp-rollback' ) }</h3>
+                                <p>{ getVaultBoxCopy( vault, assetName ) }</p>
+                                <ExternalLink href={ VAULT_DOCS_URL }>
+                                    { __( 'Learn more about Plugin Vault', 'wp-rollback' ) }
+                                </ExternalLink>
+                            </div>
                         </div>
-                        <div>
-                            <h3>{ __( 'What is Plugin Vault?', 'wp-rollback' ) }</h3>
-                            <p>
-                                { sprintf(
-                                    // translators: %s: plugin or theme name.
-                                    __(
-                                        "A shared library of earlier versions of premium plugins and themes, contributed by Pro sites and verified before they're stored and again before they're installed. Pro checks it for %s. You need your own valid license for anything you roll back.",
-                                        'wp-rollback'
-                                    ),
-                                    assetName
-                                ) }
-                            </p>
-                            <ExternalLink href={ VAULT_DOCS_URL }>
-                                { __( 'Learn more about Plugin Vault', 'wp-rollback' ) }
-                            </ExternalLink>
-                        </div>
-                    </div>
+                    ) }
                 </section>
 
                 <aside className="wpr-card wpr-premium-upsell__pro">
@@ -183,23 +186,19 @@ const PremiumRollbackInlineUpsell = () => {
                             <IllustrationPremiumRollback />
                         </div>
                         <div>
-                            <h2>
-                                { sprintf(
-                                    // translators: %s: plugin or theme name.
-                                    __( 'Roll back %s to an earlier version', 'wp-rollback' ),
-                                    assetName
-                                ) }
-                            </h2>
+                            <h2>{ getProCardHeading( vault, assetName ) }</h2>
                             <p>
-                                { __(
-                                    'Pro installs verified versions from Plugin Vault or your own backups, and saves a fresh backup before every update.',
-                                    'wp-rollback'
-                                ) }
+                                { getProCardPitch( vault, assetName ) ||
+                                    __(
+                                        'Pro installs verified versions from Plugin Vault or your own backups, and saves a fresh backup before every update.',
+                                        'wp-rollback'
+                                    ) }
                             </p>
                         </div>
                         <div className="wpr-premium-upsell__actions">
                             <Button
-                                variant="primary"
+                                // Nothing to restore yet: still offer Pro, without pushing it as a fix.
+                                variant={ vault.hasNothingToRestore ? 'secondary' : 'primary' }
                                 href={ UPGRADE_URL }
                                 target="_blank"
                                 className="wpr-premium-cta"
