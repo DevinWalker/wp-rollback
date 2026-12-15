@@ -6,17 +6,18 @@ import { backup } from '@wordpress/icons';
 import { getNotCoveredNoticeCopy } from './vaultCoverageCopy';
 
 /**
- * Shown in place of "What is Plugin Vault?" when the Vault has no versions of
- * this plugin or theme, so nobody upgrades expecting one. The copy lives in
- * getNotCoveredNoticeCopy().
+ * Shown in place of "What is Plugin Vault?" when the Vault has no version of
+ * this plugin or theme older than the installed one, so nobody upgrades
+ * expecting one. The copy lives in getNotCoveredNoticeCopy().
  *
  * @param {Object} props              Component props.
+ * @param {Object} props.vault        From getVaultCoverage().
  * @param {string} props.assetName    Plugin or theme name.
  * @param {number} props.localBackups How many local backups this site has.
  * @return {JSX.Element} The notice.
  */
-const VaultNotCoveredNotice = ( { assetName, localBackups } ) => {
-    const { heading, message } = getNotCoveredNoticeCopy( assetName, localBackups );
+const VaultNotCoveredNotice = ( { vault, assetName, localBackups } ) => {
+    const { heading, message } = getNotCoveredNoticeCopy( vault, assetName, localBackups );
 
     return (
         <div className="wpr-premium-upsell__vault-info">

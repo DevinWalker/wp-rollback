@@ -19,6 +19,7 @@ use WpRollback\SharedCore\Newsletter\NewsletterSignup;
 use WpRollback\SharedCore\Onboarding\Onboarding;
 use WpRollback\SharedCore\Rollbacks\Admin\RollbackPage;
 use WpRollback\SharedCore\Rollbacks\Registry\RollbackStepRegisterer;
+use WpRollback\SharedCore\Rollbacks\Services\SingleFilePlugins;
 /**
  * Handles script and style registration for the free plugin.
  *
@@ -117,6 +118,11 @@ class PluginScripts
 
         $plugins = [];
         foreach (get_plugins() as $pluginFile => $pluginData) {
+            // WP Rollback can't roll back a single-file plugin like Hello Dolly.
+            if (SingleFilePlugins::isSingleFile((string) $pluginFile)) {
+                continue;
+            }
+
             $plugins[] = [
                 'name' => $pluginData['Name'],
                 'slug' => PluginUtility::getPluginSlug((string) $pluginFile),

@@ -7,6 +7,8 @@ import IllustrationPremiumRollback from '../components/IllustrationPremiumRollba
 import NewsletterSignup, { getNewsletterData } from '@wp-rollback/shared-core/components/NewsletterSignup';
 import OnboardingCard from '@wp-rollback/shared-core/onboarding/OnboardingCard';
 
+const UPGRADE_URL = 'https://wprollback.com/pricing/?utm_source=free-plugin&utm_medium=dashboard&utm_campaign=upgrade';
+
 /**
  * Dashboard component that serves as the main landing page for WP Rollback.
  * Provides options to roll back plugins or themes.
@@ -113,7 +115,15 @@ export const Dashboard = () => {
                 <div className="wpr-card wpr-dashboard__pro" data-wpr-tour="pro-comparison">
                     <div className="wpr-pro-card__header">
                         <span>{ __( 'WP Rollback Pro', 'wp-rollback' ) }</span>
-                        <span className="wpr-pro-card__badge">{ __( 'Upgrade', 'wp-rollback' ) }</span>
+                        <Button
+                            href={ `${ UPGRADE_URL }&utm_content=card-header` }
+                            target="_blank"
+                            variant="primary"
+                            size="compact"
+                            className="wpr-dashboard__pro-header-cta"
+                        >
+                            { __( 'Upgrade to Pro', 'wp-rollback' ) }
+                        </Button>
                     </div>
                     <div className="wpr-dashboard__pro-body">
                         <div className="wpr-dashboard__pro-pitch">
@@ -129,7 +139,7 @@ export const Dashboard = () => {
                             </p>
                             <div className="wpr-dashboard__pro-actions">
                                 <Button
-                                    href="https://wprollback.com/pricing/?utm_source=free-plugin&utm_medium=dashboard&utm_campaign=upgrade"
+                                    href={ `${ UPGRADE_URL }&utm_content=card-body` }
                                     target="_blank"
                                     variant="primary"
                                     className="wpr-upgrade-rollback-button"

@@ -97,15 +97,18 @@ class AddVaultCoverageToRollbackInfo
         $slug = is_string($slug) ? $slug : '';
         $type = $request->get_param('type');
         $type = is_string($type) ? $type : '';
+        // The installed version, so the Vault can say whether it has an older one.
+        $installedVersion = $data['data']['currentVersion'] ?? '';
+        $installedVersion = is_string($installedVersion) ? $installedVersion : '';
 
         // WordPress.org couldn't be asked, so this may be a WordPress.org item: don't send it to the
         // Vault. A wp_rollback_pre_vault_coverage filter still wins, so testing works offline. A
         // cached answer is safe to use: it was only cached after WordPress.org said it lacks the item.
         $data['data']['vaultCoverage'] = isset($this->_failedWpOrgLookups[$type . ':' . $slug])
-            ? ($this->vaultCoverage()->preempted($slug, $type)
-                ?? $this->vaultCoverage()->cached($slug, $type)
+            ? ($this->vaultCoverage()->preempted($slug, $type, $installedVersion)
+                ?? $this->vaultCoverage()->cached($slug, $type, $installedVersion)
                 ?? VaultCoverage::UNKNOWN)
-            : $this->vaultCoverage()->getCoverage($slug, $type);
+            : $this->vaultCoverage()->getCoverage($slug, $type, $installedVersion);
         $response->set_data($data);
 
         return $response;

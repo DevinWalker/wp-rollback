@@ -36,44 +36,76 @@ foreach (get_plugins() as $wprPluginData) {
     }
 }
 
+/**
+ * Removes Free's data from the current site: its options, plus the shared
+ * transients and options when Pro isn't installed.
+ */
+$wprUninstallSite = static function () use ($wprKeepSharedData): void {
+    global $wpdb;
+
+    if (!$wprKeepSharedData) {
+        // Clean up lingering maintenance mode transients
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_wpr_maintenance_mode%' OR option_name LIKE '_transient_timeout_wpr_maintenance_mode%'");
+
+        // State a rollback hands from one step to the next (package path, source, checksum)
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'wpr\\_rollback\\_state\\_%'");
+    }
+
+    // Clean up stored options
+    $options = [
+        'wp-rollback_previous_version',
+        'wp-rollback_current_version',
+        'wp-rollback_onboarding',
+        // Written by 3.1.x and older on activation and deactivation
+        'wp-rollback_just_activated',
+        'wp-rollback_plugin_permalinks_flushed',
+    ];
+
+    if (!$wprKeepSharedData) {
+        $options[] = 'wp_rollback_dir_hash';
+        $options[] = 'wp_rollback_migrations_log';
+    }
+
+    foreach ($options as $option) {
+        delete_option($option);
+    }
+};
+
+// Every site of a network keeps its own options, so clean up each one, not
+// just the current site.
+if (is_multisite()) {
+    // Each switch loads that site's autoloaded options into the in-memory
+    // cache; drop them after every site so a big network doesn't run out of
+    // memory. The whole cache is flushed at the end anyway.
+    $wprFlushRuntimeCache = wp_cache_supports('flush_runtime');
+
+    foreach (get_sites(['fields' => 'ids', 'number' => 0]) as $wprSiteId) {
+        switch_to_blog((int) $wprSiteId);
+        $wprUninstallSite();
+        if ($wprFlushRuntimeCache) {
+            wp_cache_flush_runtime();
+        }
+        restore_current_blog();
+    }
+} else {
+    $wprUninstallSite();
+}
+
 if (!$wprKeepSharedData) {
-    // Clean up lingering maintenance mode transients and lock file
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-    $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_wpr_maintenance_mode%' OR option_name LIKE '_transient_timeout_wpr_maintenance_mode%'");
-
-    // State a rollback hands from one step to the next (package path, source, checksum)
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-    $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'wpr\\_rollback\\_state\\_%'");
-
+    // Maintenance mode lock file, one for the whole install.
     $wprMaintenanceFile = ABSPATH . '.wpr-maintenance';
     if (file_exists($wprMaintenanceFile)) {
         @unlink($wprMaintenanceFile);
     }
-}
 
-// Clean up stored options
-$options = [
-    'wp-rollback_previous_version',
-    'wp-rollback_current_version',
-    'wp-rollback_onboarding',
-    // Written by 3.1.x and older on activation and deactivation
-    'wp-rollback_just_activated',
-    'wp-rollback_plugin_permalinks_flushed',
-];
-
-if (!$wprKeepSharedData) {
-    $options[] = 'wp_rollback_dir_hash';
-    $options[] = 'wp_rollback_migrations_log';
-
+    // Users are shared by every site of a network.
     // Newsletter sign-up choice (subscribed or dismissed), shared by Free and Pro.
     delete_metadata('user', 0, 'wpr_newsletter', '', true);
 
     // Onboarding chooser answers, shared by Free and Pro.
     delete_metadata('user', 0, 'wpr_onboarding', '', true);
-}
-
-foreach ($options as $option) {
-    delete_option($option);
 }
 
 // Premium plugins and themes backed up before an update (SavedBackupRecords), shared
@@ -84,8 +116,9 @@ if (!$wprKeepSharedData) {
 }
 
 // Plugin Vault coverage answers cached for the premium upsell screen. Free
-// only, so they go even when Pro is installed. Keys end in an md5 of the slug,
-// so match the prefix. Site transients live in sitemeta on multisite.
+// only, so they go even when Pro is installed. Keys end in an md5 of the slug
+// (and installed version), so match the prefix. Site transients live in
+// sitemeta on multisite.
 $wprCoverageLike = [
     $wpdb->esc_like('_site_transient_wpr_vault_coverage_') . '%',
     $wpdb->esc_like('_site_transient_timeout_wpr_vault_coverage_') . '%',

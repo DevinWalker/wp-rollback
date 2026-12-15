@@ -23,11 +23,11 @@ const Header = () => {
                     { __( 'Support', 'wp-rollback' ) }
                 </ExternalLink>
                 <Button
-                    href="https://wprollback.com/pricing/"
+                    href="https://wprollback.com/pricing/?utm_source=free-plugin&utm_medium=header&utm_campaign=upgrade"
                     target="_blank"
                     icon={ <Icon icon={ starFilled } /> }
                     iconSize={ 16 }
-                    variant={ 'secondary' }
+                    variant="primary"
                 >
                     { __( 'Upgrade to Pro', 'wp-rollback' ) }
                 </Button>

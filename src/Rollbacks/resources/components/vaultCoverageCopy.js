@@ -3,9 +3,13 @@
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 
-// "Covered" means Plugin Vault holds at least one approved version. That may be
-// the version this site already runs or a newer one, and Pro hides versions the
+// "Covered" means Plugin Vault holds a version older than the installed one, or
+// holds versions and the site couldn't tell which (installed version unknown, or
+// a Vault deploy that doesn't compare versions). In that second case they may be
+// the version this site already runs or newer ones, and Pro hides versions the
 // site already has, so covered copy says "versions", never "earlier versions".
+// "Covered, no earlier" (only this version or newer) gets the not-covered
+// treatment: Pro has nothing from the Vault to roll back to.
 
 /**
  * The paragraph in the "What is Plugin Vault?" box.
@@ -41,9 +45,20 @@ export const getVaultBoxCopy = ( vault, assetName ) => {
  *
  * @param {Object} vault     From getVaultCoverage().
  * @param {string} assetName Plugin or theme name.
- * @return {string} The subtitle. Not covered leaves the Vault out, since it has nothing.
+ * @return {string} The subtitle. Without an earlier Vault version, earlier versions can only be backups.
  */
 export const getPageSubtitle = ( vault, assetName ) => {
+    if ( vault.isCoveredNoEarlier ) {
+        return sprintf(
+            // translators: %s: plugin or theme name.
+            __(
+                "%s isn't on WordPress.org, and Plugin Vault doesn't have a version older than the one this site runs yet, so earlier versions can only come from backups on this site. Rolling back to them needs WP Rollback Pro.",
+                'wp-rollback'
+            ),
+            assetName
+        );
+    }
+
     if ( vault.isNotCovered ) {
         return sprintf(
             // translators: %s: plugin or theme name.
@@ -128,7 +143,7 @@ export const getProCardPitch = ( vault, assetName ) => {
     }
 
     // Reads right for one backup or many, so it needs no plural form.
-    if ( vault.isNotCovered ) {
+    if ( vault.hasNoEarlierVaultVersion ) {
         return __(
             'Pro restores a saved backup in one click, and saves a fresh backup before every update.',
             'wp-rollback'
@@ -140,14 +155,16 @@ export const getProCardPitch = ( vault, assetName ) => {
 
 /**
  * The notice shown in place of "What is Plugin Vault?" when the Vault has no
- * versions of this plugin or theme. With local backups it says Pro can restore
+ * version of this plugin or theme older than the installed one (none at all,
+ * or only this version or newer). With local backups it says Pro can restore
  * them and leaves the Vault out. Without, it says Pro has nothing to restore yet.
  *
+ * @param {Object} vault        From getVaultCoverage().
  * @param {string} assetName    Plugin or theme name.
  * @param {number} localBackups How many local backups this site has.
  * @return {{heading: string, message: string}} The notice's heading and message.
  */
-export const getNotCoveredNoticeCopy = ( assetName, localBackups ) => {
+export const getNotCoveredNoticeCopy = ( vault, assetName, localBackups ) => {
     if ( localBackups > 0 ) {
         return {
             heading: sprintf(
@@ -180,9 +197,14 @@ export const getNotCoveredNoticeCopy = ( assetName, localBackups ) => {
             __( 'Pro has nothing to restore for %s yet', 'wp-rollback' ),
             assetName
         ),
-        message: __(
-            "Plugin Vault doesn't have earlier versions of it, and this site has no backup of it. WP Rollback backs it up before each update from now on, so there will be one to restore next time.",
-            'wp-rollback'
-        ),
+        message: vault.isCoveredNoEarlier
+            ? __(
+                  "Plugin Vault doesn't have a version of it older than the one this site runs yet, and this site has no backup of it. WP Rollback backs it up before each update from now on, so there will be one to restore next time.",
+                  'wp-rollback'
+              )
+            : __(
+                  "Plugin Vault doesn't have earlier versions of it, and this site has no backup of it. WP Rollback backs it up before each update from now on, so there will be one to restore next time.",
+                  'wp-rollback'
+              ),
     };
 };

@@ -47,6 +47,12 @@
         }
     }
 
+    // The Pro card's first Upgrade button sits in its header, so it shows
+    // above the fold even when the onboarding card is open.
+    &__pro-header-cta {
+        margin-left: auto;
+    }
+
     &__pro-body {
         display: grid;
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);

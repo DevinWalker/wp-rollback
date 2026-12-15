@@ -46,7 +46,7 @@ We appreciate contributions from the community! To contribute:
 
     - `bun run build` - Create a production build
     - `bun run dev-build` - Start development mode with file watching
-    - `bun run generate:pot` - Generate translation files
+    - `bun run generate:pot` - Generate the POT file and `languages/shared-core-strings.php` (needs WP-CLI; see [.agents/rules/i18n.md](../../.agents/rules/i18n.md))
     - `bun run plugin-zip` - Create a deployable plugin zip file
     - `bun run rm-modules` - Remove node_modules directory
 

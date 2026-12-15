@@ -21,7 +21,10 @@ const registerFreeTemplates = templates => {
         component: FreeCompleteTemplate,
         buttons: {
             confirm: {
-                title: __( 'Return to <type/> Screen', 'wp-rollback' ),
+                title: type =>
+                    type === 'theme'
+                        ? __( 'Return to Themes', 'wp-rollback' )
+                        : __( 'Return to Plugins', 'wp-rollback' ),
                 onClick: type => {
                     const buttonUrl =
                         typeof type === 'string' && type === 'theme'

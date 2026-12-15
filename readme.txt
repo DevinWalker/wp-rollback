@@ -5,7 +5,7 @@ Requires at least: 6.5
 Donate Link: https://wprollback.com/
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.4.0
+Stable tag: 3.4.1
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -56,7 +56,7 @@ Click "No thanks" to hide the form. To hide it for every user, return false from
 
 **WP Rollback's Plugin Vault (hosted on Supabase)**
 
-When you open the rollback screen for a premium plugin or theme (one that isn't on WordPress.org), WP Rollback asks Plugin Vault whether it has any versions of it, so the screen can tell you what WP Rollback Pro could restore. Your site sends only the plugin or theme's folder name and whether it's a plugin or a theme to https://vkdqaijmfyemronywzkv.supabase.co/functions/v1/vault-coverage, which also sees your server's IP address. The request identifies WP Rollback and its version, not your site. The answer is a yes or no, cached for up to 12 hours. Nothing is sent for WordPress.org plugins and themes, on the Plugins screen, or in the background. If WordPress.org can't be reached to confirm it doesn't have the item, nothing is sent either.
+When you open the rollback screen for a premium plugin or theme (one that isn't on WordPress.org), WP Rollback asks Plugin Vault whether it has any versions of it, and any older than the one installed, so the screen can tell you what WP Rollback Pro could restore. Your site sends only the plugin or theme's folder name, whether it's a plugin or a theme, and its installed version number to https://vkdqaijmfyemronywzkv.supabase.co/functions/v1/vault-coverage, which also sees your server's IP address. The request identifies WP Rollback and its version, not your site. The answer is two yes-or-no values, cached for up to 12 hours. Nothing is sent for WordPress.org plugins and themes, on the Plugins screen, or in the background. If WordPress.org can't be reached to confirm it doesn't have the item, nothing is sent either.
 
 To turn the check off, return 'unknown' from the `wp_rollback_pre_vault_coverage` filter.
 
@@ -133,6 +133,19 @@ Yes! All strings are internationalized and ready to be translated. You can eithe
 5. The theme Rollback version selection page works exactly like the plugins page.
 
 == Changelog ==
+
+= 3.4.1 =
+* Enhancement: The dashboard's WP Rollback Pro card now shows its Upgrade button at the top, so you don't have to scroll to find it.
+* Enhancement: When the rollback screen can't load a plugin's or theme's versions, the error now stands out, with a plain heading instead of a raw error code.
+* Enhancement: The Pro screen for a premium plugin or theme now says when Plugin Vault has no version older than the one you run.
+* Enhancement: The Rollback Complete screen's success message is now a compact banner, so the screen takes up less room.
+* Fix: On multisite, deleting WP Rollback now removes its settings from every site, not just the main site.
+* Fix: Rollback error messages and the Migrations screen no longer show some text in English when your site uses another language.
+* Fix: The button that takes you back to Plugins or Themes after a rollback can now be translated as a whole sentence.
+* Fix: Dozens of strings translators couldn't reach, like the Roll Back Plugins link and the list's sorting and view options, can now be translated.
+* Fix: Rolling back a plugin or theme whose folder is a symbolic link to a folder elsewhere on the server no longer deletes the folder it links to. The link is replaced with the version you chose.
+* Fix: WP Rollback's screens now lay out correctly in right-to-left languages like Hebrew and Arabic, so buttons no longer touch.
+* Fix: WP Rollback no longer offers to roll back single-file plugins like Hello Dolly, which installed a second copy that couldn't be activated.
 
 = 3.4.0 =
 * New: The Plugins and Themes screens now say when WP Rollback saved a backup of a premium plugin or theme before updating it.

@@ -24,6 +24,11 @@ const proFeatureChips = [
     { icon: list, label: __( 'Activity logs', 'wp-rollback' ) },
 ];
 
+const UPGRADE_URL =
+    'https://wprollback.com/pricing/?utm_source=free-plugin&utm_medium=rollback-complete&utm_campaign=upgrade';
+const FEATURES_URL =
+    'https://wprollback.com/features/?utm_source=free-plugin&utm_medium=rollback-complete&utm_campaign=upgrade';
+
 const FreeCompleteTemplate = ( { buttons } ) => {
     const { rollbackInfo, rollbackVersion } = useRollbackContext();
 
@@ -44,17 +49,16 @@ const FreeCompleteTemplate = ( { buttons } ) => {
 
     return (
         <>
-            { /* Hero — same as Pro: Lottie + title + message */ }
+            { /* Hero — same as Pro: Lottie beside the success message */ }
             <div className="wpr-complete-hero">
                 <div className="wpr-complete-hero__animation">
                     <Lottie
                         animationData={ rollbackCompleteAnimation }
                         loop={ false }
                         autoplay={ true }
-                        style={ { width: 120, height: 120 } }
+                        style={ { width: 40, height: 40 } }
                     />
                 </div>
-                <h3 className="wpr-complete-hero__title">{ __( 'Rollback Complete', 'wp-rollback' ) }</h3>
                 <p className="wpr-complete-hero__message" dangerouslySetInnerHTML={ { __html: successMessage } } />
             </div>
 
@@ -97,11 +101,11 @@ const FreeCompleteTemplate = ( { buttons } ) => {
                             <Button
                                 variant="primary"
                                 className="wpr-pro-upgrade-card__cta"
-                                onClick={ () => window.open( 'https://wprollback.com/pricing/', '_blank' ) }
+                                onClick={ () => window.open( UPGRADE_URL, '_blank' ) }
                             >
                                 { __( 'Upgrade Now', 'wp-rollback' ) }
                             </Button>
-                            <ExternalLink href="https://wprollback.com/features/">
+                            <ExternalLink href={ FEATURES_URL }>
                                 { __( 'See all Pro features', 'wp-rollback' ) }
                             </ExternalLink>
                         </div>

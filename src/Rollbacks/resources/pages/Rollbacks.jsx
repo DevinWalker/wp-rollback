@@ -5,6 +5,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 import { useParams, useNavigate } from 'react-router-dom';
 import Loading from '@wp-rollback/shared-core/components/Loading';
+import ApiError from '@wp-rollback/shared-core/components/ApiError';
 import RollbackModal from '@wp-rollback/shared-core/components/modals/RollbackModal';
 import RollbackHeader from '@wp-rollback/shared-core/components/Rollbacks/RollbackHeader';
 import RollbackActions from '@wp-rollback/shared-core/components/Rollbacks/RollbackActions';
@@ -36,10 +37,7 @@ const RollbacksContent = () => {
     if ( error || rollbackInfo.message ) {
         return (
             <Layout>
-                <div className="wpr-api-error">
-                    <h1>{ rollbackInfo.code || __( 'Error', 'wp-rollback' ) }</h1>
-                    <p>{ toPlainText( rollbackInfo.message || error ) }</p>
-                </div>
+                <ApiError message={ toPlainText( rollbackInfo.message || error ) } code={ rollbackInfo.code } />
             </Layout>
         );
     }

@@ -158,8 +158,8 @@ const PremiumRollbackInlineUpsell = () => {
                         </div>
                     ) }
 
-                    { vault.isNotCovered ? (
-                        <VaultNotCoveredNotice assetName={ assetName } localBackups={ localBackups } />
+                    { vault.hasNoEarlierVaultVersion ? (
+                        <VaultNotCoveredNotice vault={ vault } assetName={ assetName } localBackups={ localBackups } />
                     ) : (
                         <div className="wpr-premium-upsell__vault-info">
                             <div className="wpr-premium-upsell__vault-info-icon">
